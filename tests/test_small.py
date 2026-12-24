@@ -1,10 +1,10 @@
 """限频、锁定、封禁时长、一次性随机数、动态验证码、日志打码。"""
 import logging
 
-from guardkit import totp
-from guardkit.limits import DAY, HOUR, Lockout, RateLimiter, ban_seconds, source_key
-from guardkit.once import Once
-from guardkit.redact import RedactFilter, redact
+from sunlatch import totp
+from sunlatch.limits import DAY, HOUR, Lockout, RateLimiter, ban_seconds, source_key
+from sunlatch.once import Once
+from sunlatch.redact import RedactFilter, redact
 
 SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 

@@ -5,7 +5,7 @@ import pytest
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from webauthn.helpers import base64url_to_bytes
 
-from guardkit.passkey import Passkeys, Refused, Site, Stored
+from sunlatch.passkey import Passkeys, Refused, Site, Stored
 
 from .soft_key import SoftKey
 

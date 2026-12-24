@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from guardkit.snapshots import CHUNK, Repo, b64, parse_key
+from sunlatch.snapshots import CHUNK, Repo, b64, parse_key
 
 DATA = Path(__file__).parent / "data"
 
@@ -103,7 +103,7 @@ def test_command_line(repo, tmp_path):
     (tmp_path / "key").write_text(b64(b"k" * 32))
 
     def run(*args):
-        return subprocess.run([sys.executable, "-m", "guardkit.snapshots", *args, "--repo", str(repo.root)], capture_output=True, text=True)
+        return subprocess.run([sys.executable, "-m", "sunlatch.snapshots", *args, "--repo", str(repo.root)], capture_output=True, text=True)
 
     key = ("--key-file", str(tmp_path / "key"))
     assert run("verify").returncode == 0

@@ -1,5 +1,5 @@
 [project]
-name = "muyangplus-guardkit"
+name = "sunlatch"
 version = "1.0.0+muyang"  # 带“+”的版本号公开的包仓库不收，装的时候不会被同名的包顶替
 description = "通行密钥、加密备份、网页防护：几个项目共用的小包"
 readme = "README.md"
@@ -14,7 +14,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["guardkit"]
+packages = ["sunlatch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

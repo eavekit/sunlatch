@@ -1,4 +1,4 @@
-# guardkit
+# 窗闩 SunLatch
 
 通行密钥、加密备份、网页防护。几个项目都要用，只写一份，各自装固定版本。
 
@@ -34,15 +34,15 @@ pip wheel --no-deps -w dist .
 
 ```text
 --find-links vendor
-muyangplus-guardkit==1.0.0+muyang
+sunlatch==1.0.0+muyang
 ```
 
-公开的包仓库不收带 `+` 的版本号，所以装不到别人的同名包。
+公开的包仓库不收带 `+` 的版本号，以后就算有人用了同一个名字也不会装错。
 
 ## 离线恢复备份
 
 ```bash
-python -m guardkit.snapshots verify  --repo 备份目录
-python -m guardkit.snapshots list    --repo 备份目录 --key-file 密钥文件
-python -m guardkit.snapshots restore --repo 备份目录 --key-file 密钥文件 --to 空目录
+python -m sunlatch.snapshots verify  --repo 备份目录
+python -m sunlatch.snapshots list    --repo 备份目录 --key-file 密钥文件
+python -m sunlatch.snapshots restore --repo 备份目录 --key-file 密钥文件 --to 空目录
 ```

@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from guardkit.web import BodyLimit, ProbeFilter, SecurityHeaders, inline_hashes, parse_cidrs, probe_reason, real_client_ip
+from sunlatch.web import BodyLimit, ProbeFilter, SecurityHeaders, inline_hashes, parse_cidrs, probe_reason, real_client_ip
 
 
 async def echo(scope, receive, send):

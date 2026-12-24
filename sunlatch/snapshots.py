@@ -1,6 +1,6 @@
 """加密快照库：文件切块加密，内容相同的块只存一份；没有密钥也能核对有没有坏。
 
-    python -m guardkit.snapshots list|restore|verify --repo 目录 [--key-file 文件] [--to 空目录]
+    python -m sunlatch.snapshots list|restore|verify --repo 目录 [--key-file 文件] [--to 空目录]
 
 格式不能改，改了旧备份就打不开：PA1 格式头、pa-backup-v1 派生标记、按 4 MB 切块。
 """
