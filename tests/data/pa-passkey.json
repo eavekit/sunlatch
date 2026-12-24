@@ -1,0 +1,9 @@
+{
+ "note": "测试用的软件钥匙，不对应任何真实账号",
+ "id": "TP4OSQfnoQwgaYn2Ew3uoA",
+ "public_key": "a5010203262001215820846a98e6801962e69cab042e45318b460dc95a3785d1de9118eb5b78ee65f7b6225820b5a3beadfec25b0511ab6923274c4b5d804aa0fb68b4244d23d58fc1daccee11",
+ "sign_count": 0,
+ "name": "我的手机",
+ "transports": "[\"internal\"]",
+ "private_key": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgkAe05F9XgNPiRALq\nmfIM9hZofRNGQw0uAT7iIqjwiROhRANCAASEapjmgBli5pyrBC5FMYtGDclaN4XR\n3pEY61t47mX3trWjvq3+wlsFEatpIydMS12ASqD7aLQkTSPVj8HazO4R\n-----END PRIVATE KEY-----\n"
+}
