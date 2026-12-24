@@ -75,9 +75,12 @@ def _known(ids: Iterable[str]) -> list[PublicKeyCredentialDescriptor]:
 class Passkeys:
     def __init__(self, seconds: float = 300, *, timeout_ms: int = 120_000, keep: Keep | None = None, unlock: bool = True):
         """unlock=False 时，没设 PIN 的安全钥匙也能登记和使用。它只证明东西在手上，
-        不证明是本人，所以要用 check()，看到 unlocked 是假就再验一样别的。"""
-        self.asked, self.timeout, self.unlock = keep or Once(seconds), timeout_ms, unlock
+        不证明是本人，所以要用 check()，看到 unlocked 是假就再验一样别的。
+        给了 keep，seconds 就不起作用，过期由它自己管。"""
+        self.asked, self.timeout, self.unlock = keep if keep is not None else Once(seconds), timeout_ms, unlock
         self.verify = UserVerificationRequirement.REQUIRED if unlock else UserVerificationRequirement.PREFERRED
+        # 没设 PIN 的安全钥匙可能存不下可发现的密钥，强求就登记不了
+        self.resident = ResidentKeyRequirement.REQUIRED if unlock else ResidentKeyRequirement.PREFERRED
 
     def _ask(self, purpose: str, bind: str, options) -> dict:
         return {"id": self.asked.put((purpose, bind, options.challenge)), "options": json.loads(webauthn.options_to_json(options))}
@@ -94,7 +97,7 @@ class Passkeys:
         return self._ask("add", bind, webauthn.generate_registration_options(
             rp_id=site.rp_id, rp_name=site.name, user_id=site.user_id, user_name=site.user_name, user_display_name=site.user_label or site.user_name,
             timeout=self.timeout, exclude_credentials=_known(known),
-            authenticator_selection=AuthenticatorSelectionCriteria(resident_key=ResidentKeyRequirement.REQUIRED, user_verification=self.verify)))
+            authenticator_selection=AuthenticatorSelectionCriteria(resident_key=self.resident, user_verification=self.verify)))
 
     def finish_add(self, site: Site, key: str, credential: dict, bind: str = "") -> NewKey:
         challenge = self._take("add", bind, key)

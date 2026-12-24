@@ -97,7 +97,10 @@ def test_key_without_pin():
     """放宽以后没解锁的也收，但必须说出来；旧的 finish_check 说不出来，所以不让用。"""
     door, key = Passkeys(unlock=False), SoftKey()
     ask = door.start_add(SITE, [])
-    assert ask["options"]["authenticatorSelection"]["userVerification"] == "preferred"
+    want = ask["options"]["authenticatorSelection"]
+    assert want["userVerification"] == want["residentKey"] == "preferred" and not want.get("requireResidentKey")
+    strict = Passkeys().start_add(SITE, [])["options"]["authenticatorSelection"]
+    assert strict["userVerification"] == strict["residentKey"] == "required"
     new = door.finish_add(SITE, ask["id"], key.create(ask["options"], verified=False))
     kept = {new.id: Stored(new.public_key, new.count)}
     for verified in (False, True):
@@ -123,6 +126,9 @@ def test_questions_kept_elsewhere(desk):
         def take(self, key):
             row = self.rows.pop(key, None)
             return row and [row[0], row[1], bytes.fromhex(row[2])]
+
+        def __len__(self):  # 空的时候也算给了，不能悄悄换成内存
+            return len(self.rows)
 
     ask = Passkeys(keep=Table()).start_check(SITE, "login", "s1")
     cred = key.get(ask["options"])
