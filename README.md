@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" width="112" alt="闩上的窗">
+
 # 窗闩 SunLatch
 
 通行密钥、加密备份、网页防护。几个项目都要用，只写一份，各自装固定版本。
