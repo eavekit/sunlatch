@@ -119,6 +119,16 @@ def test_origins_must_be_a_list():
         proof.check_use({}, challenge=b"", rp_id=RP, origins=WEB, public_key=b"", count=0)
 
 
+@pytest.mark.parametrize("challenge", [b"", b"x" * 15])
+def test_a_missing_question_is_loud(challenge):
+    """站点忘了传题时，签着空题的内容不能通过。"""
+    key, new = added()
+    with pytest.raises(ValueError, match="16 字节"):
+        proof.check_use(key.get({"challenge": bytes_to_base64url(challenge)}), challenge=challenge, public_key=new.public_key, count=0, **BASE)
+    with pytest.raises(ValueError, match="16 字节"):
+        proof.check_add(SoftKey(RP, WEB).create({"challenge": bytes_to_base64url(challenge)}), challenge=challenge, **BASE)
+
+
 def test_same_input_same_answer():
     """没有副作用，新旧两套同时算时才敢用。"""
     key, new = added()

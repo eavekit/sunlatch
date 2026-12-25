@@ -1,4 +1,4 @@
-"""通行密钥的纯计算：给输入，回结果。不存题、不碰数据库、不读请求，同样的输入总是同样的结果。
+"""通行密钥的纯计算：给输入，回结果。不存题、不碰数据库、不读请求。核对的两个函数，同样的输入总是同样的结果。
 
 已经有自己登录系统的站点直接用这几个函数；没有的用 passkey.Passkeys，它在这上面多管一样：题存在哪。
 核对由 webauthn 库做，这里不自己写签名算法。库说不通过之后，才去看是哪一种不通过，看错了也不会把坏的放进来。
@@ -69,6 +69,7 @@ def check_options(rp_id: str, *, known: Iterable[str] = (), must_unlock: bool = 
 def check_add(credential: dict, *, challenge: bytes, rp_id: str, origins: Sequence[str], must_unlock: bool = True) -> NewKey:
     """核对登记。origins 逐个完全相等才算，网址和安卓应用的签名来源可以混着放。"""
     allowed = _listed(origins)
+    _long_enough(challenge)
     try:
         got = webauthn.verify_registration_response(
             credential=credential, expected_challenge=challenge, expected_rp_id=rp_id, expected_origin=allowed,
@@ -82,6 +83,7 @@ def check_add(credential: dict, *, challenge: bytes, rp_id: str, origins: Sequen
 def check_use(credential: dict, *, challenge: bytes, rp_id: str, origins: Sequence[str], public_key: bytes, count: int, must_unlock: bool = True) -> Checked:
     """核对登录或重新验证。旧次数和新次数有一个不是 0 时，新的必须更大；两个都是 0 放行，同步型的密钥一直是 0。"""
     allowed = _listed(origins)
+    _long_enough(challenge)
     try:
         got = webauthn.verify_authentication_response(
             credential=credential, expected_challenge=challenge, expected_rp_id=rp_id, expected_origin=allowed,
@@ -96,6 +98,12 @@ def _listed(origins: Sequence[str]) -> list[str]:
     if isinstance(origins, str):  # 写成一个字符串会变成逐个字比，直接拒绝
         raise TypeError("origins 要写成列表")
     return list(origins)
+
+
+def _long_enough(challenge: bytes) -> None:
+    """题空着或太短，等于没有题，谁都能事先签好。这是站点写错了，不算“没通过”，所以抛别的错，让它藏不住。"""
+    if len(challenge) < 16:
+        raise ValueError("题至少要 16 字节，用 add_options 或 check_options 给的那个")
 
 
 def _why(credential: dict, kind: str, challenge: bytes, rp_id: str, origins: Sequence[str], must_unlock: bool, public_key: bytes = b"", count: int = 0) -> Kind:
