@@ -21,10 +21,10 @@ def code_at(secret: str, step: int) -> str:
     return f"{(struct.unpack('>I', mac[at:at + 4])[0] & 0x7FFFFFFF) % 1_000_000:06d}"
 
 
-def match(secret: str, code: str, last_step: int = 0, now: float | None = None) -> int | None:
-    """对了返回这个码属于哪一格，手机快慢半分钟都算对。用过的格子（last_step 及以前）不再认。"""
+def match(secret: str, code: str, last_step: int = 0, now: float | None = None, *, window: int = 1) -> int | None:
+    """对了返回这个码属于哪一格，前后各容 window 格，默认手机快慢半分钟都算对。用过的格子（last_step 及以前）不再认。"""
     step, found = int(time.time() if now is None else now) // STEP, None
-    for s in (step - 1, step, step + 1):
+    for s in range(step - window, step + window + 1):
         if hmac.compare_digest(code_at(secret, s).encode(), code.encode("utf-8", "surrogatepass")) and s > last_step:
             found = s
     return found
