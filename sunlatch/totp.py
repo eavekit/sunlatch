@@ -16,6 +16,8 @@ def new_secret() -> str:
 
 def code_at(secret: str, step: int) -> str:
     key = base64.b32decode(secret + "=" * (-len(secret) % 8), casefold=True)
+    if len(key) < 10:  # 老的验证器密钥有 10 字节的，再短就不正常。空密钥的码谁都能算，常见的来路是密文解不开、拿到一个空串
+        raise ValueError("验证器密钥是空的或太短，至少要 10 字节")
     mac = hmac.new(key, struct.pack(">Q", step), hashlib.sha1).digest()
     at = mac[-1] & 15
     return f"{(struct.unpack('>I', mac[at:at + 4])[0] & 0x7FFFFFFF) % 1_000_000:06d}"

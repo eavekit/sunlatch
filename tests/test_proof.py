@@ -153,3 +153,11 @@ def test_totp_window_and_steps():
         assert totp.match(secret, junk, 0, now) is None
     zero = next(n for n in range(1, 10_000) if totp.code_at(secret, n).startswith("0"))
     assert totp.match(secret, totp.code_at(secret, zero), 0, zero * 30.0) == zero and totp.match(secret, totp.code_at(secret, zero)[1:], 0, zero * 30.0) is None
+
+
+@pytest.mark.parametrize("secret", ["", "A", "AAAAAAAA", totp.new_secret()[:8], "不是密钥"])
+def test_an_empty_secret_is_loud(secret):
+    """空密钥算出来的码谁都知道，不能通过，也不能悄悄返回“不对”。"""
+    for run in (lambda: totp.match(secret, "000000"), lambda: totp.code_at(secret, 1)):
+        with pytest.raises(ValueError):
+            run()

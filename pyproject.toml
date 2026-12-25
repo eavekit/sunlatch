@@ -1,6 +1,6 @@
 [project]
 name = "sunlatch"
-version = "1.2.0+muyang"  # 带“+”的版本号公开的包仓库不收，装的时候不会被同名的包顶替
+version = "1.2.1+muyang"  # 带“+”的版本号公开的包仓库不收，装的时候不会被同名的包顶替
 description = "通行密钥、加密备份、网页防护：几个项目共用的小包"
 readme = "README.md"
 requires-python = ">=3.12"
