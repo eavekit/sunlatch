@@ -1,5 +1,6 @@
 """限频、锁定、封禁时长、一次性随机数、动态验证码、日志打码。"""
 import logging
+import time
 
 from sunlatch import totp
 from sunlatch.limits import DAY, HOUR, Lockout, RateLimiter, ban_seconds, source_key
@@ -72,3 +73,13 @@ def test_redact():
     assert text == "***@*** 1.2.*.* [ipv6] 12:30:45 token=*** Authorization: ***"
     record = logging.LogRecord("x", 20, "", 0, "key=%s", ("abc",), None)
     assert RedactFilter().filter(record) and record.getMessage() == "key=***"
+
+
+def test_redact_long_text():
+    """别人给的长文字也可能进日志，花的时间只能跟着长度走。"""
+    began = time.perf_counter()
+    for text in ("a" * 50_000, "a@" + "a." * 25_000, "a@" * 25_000, ":" * 50_000 + "g", "a:" * 25_000 + "g", "f" * 50_000 + "g"):
+        redact(text)
+    assert time.perf_counter() - began < 2
+    assert redact("a@b.cc+d@e.ff") == "***@******@***" and redact("a" * 100 + "@b.cc") == "***@***"
+    assert redact("a@b 12:30 fe80::1") == "a@b 12:30 [ipv6]"
