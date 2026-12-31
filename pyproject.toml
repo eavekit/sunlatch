@@ -4,6 +4,8 @@ version = "1.2.2+muyang"  # 带“+”的版本号公开的包仓库不收，装
 description = "通行密钥、加密备份、网页防护：几个项目共用的小包"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = ["cryptography>=43", "webauthn>=3.1,<4"]
 
 [project.optional-dependencies]
